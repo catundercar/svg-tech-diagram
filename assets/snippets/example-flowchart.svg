@@ -1,0 +1,91 @@
+<!--
+  Complete example: linear flowchart with 4 steps.
+  Demonstrates: top-down flow, sentence case, varied colors by category,
+  arrows, viewBox math, dark-mode-safe colors.
+
+  Layout math:
+  - Top margin: 40
+  - Each box: 56px height + 30px arrow gap = 86px stride
+  - 4 boxes: 4 × 86 - 30 = 314 (last gap not counted)
+  - Bottom margin: 40
+  - Total H: 40 + 314 + 40 = 394
+-->
+<svg width="100%" viewBox="0 0 680 394" role="img" xmlns="http://www.w3.org/2000/svg">
+  <title>HTTP request lifecycle</title>
+  <desc>Four-step flow showing how an HTTP request travels from client to server and back.</desc>
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5"
+            markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke"
+            stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <style>
+    svg { --t: #2C2C2A; --s: #5F5E5A; }
+    @media (prefers-color-scheme: dark) {
+      svg { --t: #F1EFE8; --s: #B4B2A9; }
+    }
+    .t  { font-family: -apple-system, sans-serif; font-size: 14px; font-weight: 400; fill: var(--t); }
+    .th { font-family: -apple-system, sans-serif; font-size: 14px; font-weight: 500; fill: var(--t); }
+    .ts { font-family: -apple-system, sans-serif; font-size: 12px; font-weight: 400; fill: var(--s); }
+    .stroke-main { stroke: #2C2C2A; }
+    .stroke-muted { stroke: #5F5E5A; }
+
+    .c-gray > rect { fill: #F1EFE8; stroke: #5F5E5A; }
+    .c-gray > .th { fill: #444441; } .c-gray > .ts { fill: #5F5E5A; }
+    .c-blue > rect { fill: #E6F1FB; stroke: #185FA5; }
+    .c-blue > .th { fill: #0C447C; } .c-blue > .ts { fill: #185FA5; }
+    .c-purple > rect { fill: #EEEDFE; stroke: #534AB7; }
+    .c-purple > .th { fill: #3C3489; } .c-purple > .ts { fill: #534AB7; }
+
+    @media (prefers-color-scheme: dark) {
+      .stroke-main { stroke: #F1EFE8; }
+      .stroke-muted { stroke: #B4B2A9; }
+      .c-gray > rect { fill: #444441; stroke: #B4B2A9; }
+      .c-gray > .th { fill: #D3D1C7; } .c-gray > .ts { fill: #B4B2A9; }
+      .c-blue > rect { fill: #0C447C; stroke: #85B7EB; }
+      .c-blue > .th { fill: #B5D4F4; } .c-blue > .ts { fill: #85B7EB; }
+      .c-purple > rect { fill: #3C3489; stroke: #AFA9EC; }
+      .c-purple > .th { fill: #CECBF6; } .c-purple > .ts { fill: #AFA9EC; }
+    }
+  </style>
+
+  <!-- Step 1: Client (gray = external/start) -->
+  <g class="c-gray">
+    <rect x="240" y="40" width="200" height="56" rx="8" stroke-width="0.5"/>
+    <text class="th" x="340" y="60" text-anchor="middle" dominant-baseline="central">Client</text>
+    <text class="ts" x="340" y="80" text-anchor="middle" dominant-baseline="central">Sends HTTP request</text>
+  </g>
+
+  <line x1="340" y1="98" x2="340" y2="124"
+        class="stroke-main" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- Step 2: Load balancer (blue = infrastructure/info) -->
+  <g class="c-blue">
+    <rect x="240" y="126" width="200" height="56" rx="8" stroke-width="0.5"/>
+    <text class="th" x="340" y="146" text-anchor="middle" dominant-baseline="central">Load balancer</text>
+    <text class="ts" x="340" y="166" text-anchor="middle" dominant-baseline="central">Routes to healthy node</text>
+  </g>
+
+  <line x1="340" y1="184" x2="340" y2="210"
+        class="stroke-main" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- Step 3: App server (purple = processing) -->
+  <g class="c-purple">
+    <rect x="240" y="212" width="200" height="56" rx="8" stroke-width="0.5"/>
+    <text class="th" x="340" y="232" text-anchor="middle" dominant-baseline="central">App server</text>
+    <text class="ts" x="340" y="252" text-anchor="middle" dominant-baseline="central">Handles business logic</text>
+  </g>
+
+  <line x1="340" y1="270" x2="340" y2="296"
+        class="stroke-main" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- Step 4: Response (gray = end) -->
+  <g class="c-gray">
+    <rect x="240" y="298" width="200" height="56" rx="8" stroke-width="0.5"/>
+    <text class="th" x="340" y="318" text-anchor="middle" dominant-baseline="central">Response</text>
+    <text class="ts" x="340" y="338" text-anchor="middle" dominant-baseline="central">Returns to client</text>
+  </g>
+</svg>

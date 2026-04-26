@@ -1,0 +1,97 @@
+<!--
+  Complete example: structural diagram with outer container and 3 inner regions.
+  Demonstrates: nested containers, side-by-side regions, external arrows,
+  proper padding and color hierarchy.
+
+  Layout:
+  - Outer container: x=40 to x=640, y=60 to y=300 (240px tall)
+  - 3 inner regions, each 180px wide, with 20px gaps and 20px padding from container edges
+  - viewBox H = 60 + 240 + 60 (top margin + container + bottom area for arrow demo) = 360
+-->
+<svg width="100%" viewBox="0 0 680 380" role="img" xmlns="http://www.w3.org/2000/svg">
+  <title>Web service architecture</title>
+  <desc>Outer system container with three internal layers, plus an external client sending requests in.</desc>
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5"
+            markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke"
+            stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <style>
+    svg { --t: #2C2C2A; --s: #5F5E5A; }
+    @media (prefers-color-scheme: dark) {
+      svg { --t: #F1EFE8; --s: #B4B2A9; }
+    }
+    .t  { font-family: -apple-system, sans-serif; font-size: 14px; font-weight: 400; fill: var(--t); }
+    .th { font-family: -apple-system, sans-serif; font-size: 14px; font-weight: 500; fill: var(--t); }
+    .ts { font-family: -apple-system, sans-serif; font-size: 12px; font-weight: 400; fill: var(--s); }
+    .stroke-main { stroke: #2C2C2A; }
+    .stroke-muted { stroke: #5F5E5A; }
+
+    .c-gray > rect { fill: #F1EFE8; stroke: #5F5E5A; }
+    .c-gray > .th { fill: #444441; } .c-gray > .ts { fill: #5F5E5A; }
+    .c-purple > rect { fill: #EEEDFE; stroke: #534AB7; }
+    .c-purple > .th { fill: #3C3489; } .c-purple > .ts { fill: #534AB7; }
+    .c-teal > rect { fill: #E1F5EE; stroke: #0F6E56; }
+    .c-teal > .th { fill: #085041; } .c-teal > .ts { fill: #0F6E56; }
+    .c-coral > rect { fill: #FAECE7; stroke: #993C1D; }
+    .c-coral > .th { fill: #712B13; } .c-coral > .ts { fill: #993C1D; }
+
+    @media (prefers-color-scheme: dark) {
+      .stroke-main { stroke: #F1EFE8; }
+      .stroke-muted { stroke: #B4B2A9; }
+      .c-gray > rect { fill: #444441; stroke: #B4B2A9; }
+      .c-gray > .th { fill: #D3D1C7; } .c-gray > .ts { fill: #B4B2A9; }
+      .c-purple > rect { fill: #3C3489; stroke: #AFA9EC; }
+      .c-purple > .th { fill: #CECBF6; } .c-purple > .ts { fill: #AFA9EC; }
+      .c-teal > rect { fill: #085041; stroke: #5DCAA5; }
+      .c-teal > .th { fill: #9FE1CB; } .c-teal > .ts { fill: #5DCAA5; }
+      .c-coral > rect { fill: #712B13; stroke: #F0997B; }
+      .c-coral > .th { fill: #F5C4B3; } .c-coral > .ts { fill: #F0997B; }
+    }
+  </style>
+
+  <!-- Title -->
+  <text class="th" x="340" y="32" text-anchor="middle">Web service architecture</text>
+
+  <!-- External: client (left of container) -->
+  <g class="c-coral">
+    <rect x="40" y="170" width="100" height="56" rx="8" stroke-width="0.5"/>
+    <text class="th" x="90" y="190" text-anchor="middle" dominant-baseline="central">Client</text>
+    <text class="ts" x="90" y="210" text-anchor="middle" dominant-baseline="central">External</text>
+  </g>
+
+  <!-- Arrow from client into container -->
+  <line x1="142" y1="198" x2="178" y2="198"
+        class="stroke-main" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- Outer container -->
+  <g class="c-gray">
+    <rect x="180" y="60" width="460" height="280" rx="20" stroke-width="0.5"/>
+    <text class="th" x="410" y="84" text-anchor="middle">Web service</text>
+    <text class="ts" x="410" y="102" text-anchor="middle">Layered architecture</text>
+  </g>
+
+  <!-- Inner region: API layer (top) -->
+  <g class="c-purple">
+    <rect x="200" y="120" width="420" height="60" rx="10" stroke-width="0.5"/>
+    <text class="th" x="410" y="142" text-anchor="middle" dominant-baseline="central">API layer</text>
+    <text class="ts" x="410" y="162" text-anchor="middle" dominant-baseline="central">Routing, validation, auth</text>
+  </g>
+
+  <!-- Inner region: Business logic (middle) -->
+  <g class="c-teal">
+    <rect x="200" y="200" width="420" height="60" rx="10" stroke-width="0.5"/>
+    <text class="th" x="410" y="222" text-anchor="middle" dominant-baseline="central">Business logic</text>
+    <text class="ts" x="410" y="242" text-anchor="middle" dominant-baseline="central">Domain rules, services</text>
+  </g>
+
+  <!-- Inner region: Storage (bottom) -->
+  <g class="c-purple">
+    <rect x="200" y="280" width="420" height="40" rx="10" stroke-width="0.5"/>
+    <text class="th" x="410" y="300" text-anchor="middle" dominant-baseline="central">Storage</text>
+  </g>
+</svg>

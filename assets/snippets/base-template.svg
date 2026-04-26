@@ -1,0 +1,167 @@
+<!--
+  Base template for SVG technical diagrams.
+  Copy this entire file as your starting point, then add your content
+  inside the marked area. Replace H with your computed viewBox height.
+
+  The <style> block defines:
+  - Color ramp classes (c-purple, c-teal, c-coral, c-pink, c-gray, c-blue, c-green, c-amber, c-red)
+  - Text classes (t = 14px regular, th = 14px medium, ts = 12px regular)
+  - CSS variables for primary and secondary text colors
+  - All with automatic light/dark mode support via prefers-color-scheme.
+-->
+<svg width="100%" viewBox="0 0 680 H" role="img" xmlns="http://www.w3.org/2000/svg">
+  <title>Diagram title for accessibility</title>
+  <desc>One-sentence description of what this diagram shows.</desc>
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5"
+            markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke"
+            stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <style>
+    /* ===== CSS variables ===== */
+    svg { --t: #2C2C2A; --s: #5F5E5A; }
+    @media (prefers-color-scheme: dark) {
+      svg { --t: #F1EFE8; --s: #B4B2A9; }
+    }
+
+    /* ===== Text classes ===== */
+    .t  { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+          font-size: 14px; font-weight: 400; fill: var(--t); }
+    .th { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+          font-size: 14px; font-weight: 500; fill: var(--t); }
+    .ts { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+          font-size: 12px; font-weight: 400; fill: var(--s); }
+
+    /* ===== Stroke classes for connectors (raster-export safe) ===== */
+    .stroke-main { stroke: #2C2C2A; }
+    .stroke-muted { stroke: #5F5E5A; }
+    .fill-main { fill: #2C2C2A; }
+    .fill-muted { fill: #5F5E5A; }
+
+    /* ===== Color ramps: light mode ===== */
+    .c-purple > rect, .c-purple > circle, .c-purple > ellipse,
+    rect.c-purple, circle.c-purple, ellipse.c-purple
+      { fill: #EEEDFE; stroke: #534AB7; }
+    .c-purple > .th { fill: #3C3489; } .c-purple > .ts { fill: #534AB7; }
+
+    .c-teal > rect, .c-teal > circle, .c-teal > ellipse,
+    rect.c-teal, circle.c-teal, ellipse.c-teal
+      { fill: #E1F5EE; stroke: #0F6E56; }
+    .c-teal > .th { fill: #085041; } .c-teal > .ts { fill: #0F6E56; }
+
+    .c-coral > rect, .c-coral > circle, .c-coral > ellipse,
+    rect.c-coral, circle.c-coral, ellipse.c-coral
+      { fill: #FAECE7; stroke: #993C1D; }
+    .c-coral > .th { fill: #712B13; } .c-coral > .ts { fill: #993C1D; }
+
+    .c-pink > rect, .c-pink > circle, .c-pink > ellipse,
+    rect.c-pink, circle.c-pink, ellipse.c-pink
+      { fill: #FBEAF0; stroke: #993556; }
+    .c-pink > .th { fill: #72243E; } .c-pink > .ts { fill: #993556; }
+
+    .c-gray > rect, .c-gray > circle, .c-gray > ellipse,
+    rect.c-gray, circle.c-gray, ellipse.c-gray
+      { fill: #F1EFE8; stroke: #5F5E5A; }
+    .c-gray > .th { fill: #444441; } .c-gray > .ts { fill: #5F5E5A; }
+
+    .c-blue > rect, .c-blue > circle, .c-blue > ellipse,
+    rect.c-blue, circle.c-blue, ellipse.c-blue
+      { fill: #E6F1FB; stroke: #185FA5; }
+    .c-blue > .th { fill: #0C447C; } .c-blue > .ts { fill: #185FA5; }
+
+    .c-green > rect, .c-green > circle, .c-green > ellipse,
+    rect.c-green, circle.c-green, ellipse.c-green
+      { fill: #EAF3DE; stroke: #3B6D11; }
+    .c-green > .th { fill: #27500A; } .c-green > .ts { fill: #3B6D11; }
+
+    .c-amber > rect, .c-amber > circle, .c-amber > ellipse,
+    rect.c-amber, circle.c-amber, ellipse.c-amber
+      { fill: #FAEEDA; stroke: #854F0B; }
+    .c-amber > .th { fill: #633806; } .c-amber > .ts { fill: #854F0B; }
+
+    .c-red > rect, .c-red > circle, .c-red > ellipse,
+    rect.c-red, circle.c-red, ellipse.c-red
+      { fill: #FCEBEB; stroke: #A32D2D; }
+    .c-red > .th { fill: #791F1F; } .c-red > .ts { fill: #A32D2D; }
+
+    /* ===== Color ramps: dark mode (use 800 fill, 200 stroke, 100 title, 200 subtitle) ===== */
+    @media (prefers-color-scheme: dark) {
+      .stroke-main { stroke: #F1EFE8; }
+      .stroke-muted { stroke: #B4B2A9; }
+      .fill-main { fill: #F1EFE8; }
+      .fill-muted { fill: #B4B2A9; }
+
+      .c-purple > rect, .c-purple > circle, .c-purple > ellipse,
+      rect.c-purple, circle.c-purple, ellipse.c-purple
+        { fill: #3C3489; stroke: #AFA9EC; }
+      .c-purple > .th { fill: #CECBF6; } .c-purple > .ts { fill: #AFA9EC; }
+
+      .c-teal > rect, .c-teal > circle, .c-teal > ellipse,
+      rect.c-teal, circle.c-teal, ellipse.c-teal
+        { fill: #085041; stroke: #5DCAA5; }
+      .c-teal > .th { fill: #9FE1CB; } .c-teal > .ts { fill: #5DCAA5; }
+
+      .c-coral > rect, .c-coral > circle, .c-coral > ellipse,
+      rect.c-coral, circle.c-coral, ellipse.c-coral
+        { fill: #712B13; stroke: #F0997B; }
+      .c-coral > .th { fill: #F5C4B3; } .c-coral > .ts { fill: #F0997B; }
+
+      .c-pink > rect, .c-pink > circle, .c-pink > ellipse,
+      rect.c-pink, circle.c-pink, ellipse.c-pink
+        { fill: #72243E; stroke: #ED93B1; }
+      .c-pink > .th { fill: #F4C0D1; } .c-pink > .ts { fill: #ED93B1; }
+
+      .c-gray > rect, .c-gray > circle, .c-gray > ellipse,
+      rect.c-gray, circle.c-gray, ellipse.c-gray
+        { fill: #444441; stroke: #B4B2A9; }
+      .c-gray > .th { fill: #D3D1C7; } .c-gray > .ts { fill: #B4B2A9; }
+
+      .c-blue > rect, .c-blue > circle, .c-blue > ellipse,
+      rect.c-blue, circle.c-blue, ellipse.c-blue
+        { fill: #0C447C; stroke: #85B7EB; }
+      .c-blue > .th { fill: #B5D4F4; } .c-blue > .ts { fill: #85B7EB; }
+
+      .c-green > rect, .c-green > circle, .c-green > ellipse,
+      rect.c-green, circle.c-green, ellipse.c-green
+        { fill: #27500A; stroke: #97C459; }
+      .c-green > .th { fill: #C0DD97; } .c-green > .ts { fill: #97C459; }
+
+      .c-amber > rect, .c-amber > circle, .c-amber > ellipse,
+      rect.c-amber, circle.c-amber, ellipse.c-amber
+        { fill: #633806; stroke: #EF9F27; }
+      .c-amber > .th { fill: #FAC775; } .c-amber > .ts { fill: #EF9F27; }
+
+      .c-red > rect, .c-red > circle, .c-red > ellipse,
+      rect.c-red, circle.c-red, ellipse.c-red
+        { fill: #791F1F; stroke: #F09595; }
+      .c-red > .th { fill: #F7C1C1; } .c-red > .ts { fill: #F09595; }
+    }
+  </style>
+
+  <!-- =============================================== -->
+  <!-- ===  Your diagram content goes here.  ======== -->
+  <!-- =============================================== -->
+
+  <!-- Optional title at the top: -->
+  <!-- <text class="th" x="340" y="32" text-anchor="middle">Diagram title</text> -->
+
+  <!-- Example: a single 2-line box at top -->
+  <!--
+  <g class="c-purple">
+    <rect x="240" y="60" width="200" height="56" rx="8" stroke-width="0.5"/>
+    <text class="th" x="340" y="80" text-anchor="middle" dominant-baseline="central">Box title</text>
+    <text class="ts" x="340" y="100" text-anchor="middle" dominant-baseline="central">Box subtitle</text>
+  </g>
+  -->
+
+  <!-- Example: arrow connecting two boxes -->
+  <!--
+  <line class="stroke-main" x1="340" y1="116" x2="340" y2="148"
+        stroke-width="1.5" marker-end="url(#arrow)"/>
+  -->
+
+</svg>
