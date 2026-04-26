@@ -178,21 +178,23 @@
       }
 
       .features {
-        display: grid;
-        grid-template-columns: repeat(5, 1fr);
-        gap: 12px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 22px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
       }
 
       .feature {
-        border: 1px solid var(--border);
-        border-radius: 8px;
-        background: var(--surface);
-        padding: 16px;
+        position: relative;
+        max-width: 190px;
+        padding-left: 14px;
       }
 
       .feature strong {
         display: block;
-        margin-bottom: 8px;
+        margin-bottom: 3px;
         font-size: 15px;
       }
 
@@ -201,124 +203,95 @@
         font-size: 13px;
       }
 
-      .prompt-layout {
-        display: grid;
-        grid-template-columns: minmax(0, 0.95fr) minmax(380px, 1.05fr);
-        gap: 18px;
-        align-items: start;
+      .feature::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 9px;
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: var(--purple);
       }
 
-      .prompt-card,
-      .prompt-template {
+      .quickstart {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(360px, 0.85fr);
         border: 1px solid var(--border);
         border-radius: 8px;
         background: var(--surface);
+        overflow: hidden;
       }
 
-      .prompt-card {
-        padding: 20px;
+      .quickstart-steps {
+        display: grid;
+        padding: 20px 24px;
       }
 
-      .prompt-card h3,
-      .prompt-template h3 {
-        margin: 0 0 10px;
-        font-size: 18px;
-        letter-spacing: 0;
+      .quickstart-step {
+        display: grid;
+        grid-template-columns: 28px 1fr;
+        gap: 12px;
+        padding: 15px 0;
+        border-top: 1px solid #ebe9e2;
       }
 
-      .prompt-card p {
-        margin: 0;
-        color: var(--muted);
+      .quickstart-step:first-child {
+        border-top: 0;
+        padding-top: 0;
       }
 
-      .prompt-card h3 span {
+      .quickstart-step:last-child {
+        padding-bottom: 0;
+      }
+
+      .quickstart-step b {
         display: inline-flex;
         align-items: center;
         justify-content: center;
         width: 24px;
         height: 24px;
-        margin-right: 8px;
         border-radius: 50%;
         background: #eeedfe;
         color: var(--purple);
         font-size: 13px;
       }
 
-      .prompt-card + .prompt-card {
-        margin-top: 12px;
+      .quickstart-step strong {
+        display: block;
+        margin-bottom: 4px;
       }
 
-      .prompt-template {
-        overflow: hidden;
+      .quickstart-step code {
+        display: block;
+        color: var(--muted);
+        font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        overflow-wrap: anywhere;
       }
 
-      .prompt-template h3 {
-        padding: 18px 20px 0;
+      .quickstart-template {
+        border-left: 1px solid var(--border);
+        background: #f5f4ef;
+        padding: 22px;
       }
 
-      .prompt-template pre {
+      .quickstart-template h3 {
+        margin: 0 0 12px;
+        font-size: 18px;
+        letter-spacing: 0;
+      }
+
+      .quickstart-template pre {
         margin: 0;
-        padding: 0 20px 20px;
         white-space: pre-wrap;
         color: #312f2b;
         font: 14px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       }
 
-      .prompt-anatomy {
-        border-top: 1px solid var(--border);
-        padding: 16px 20px 18px;
-      }
-
-      .prompt-anatomy h4 {
-        margin: 0 0 12px;
-        font-size: 14px;
-      }
-
-      .prompt-row {
-        display: grid;
-        grid-template-columns: 92px 1fr;
-        gap: 12px;
-        padding: 10px 0;
-        border-top: 1px solid #ebe9e2;
-        font-size: 14px;
-      }
-
-      .prompt-row:first-of-type {
-        border-top: 0;
-        padding-top: 0;
-      }
-
-      .prompt-row strong {
-        color: var(--text);
-      }
-
-      .prompt-row span {
+      .quickstart-note {
+        margin: 14px 0 0;
         color: var(--muted);
-      }
-
-      .prompt-types {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 12px;
-        margin-top: 18px;
-      }
-
-      .prompt-type {
-        border: 1px solid var(--border);
-        border-radius: 8px;
-        background: var(--surface);
-        padding: 16px;
-      }
-
-      .prompt-type strong {
-        display: block;
-        margin-bottom: 8px;
-      }
-
-      .prompt-type code {
-        display: block;
-        color: var(--muted);
-        font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 13px;
       }
 
       .source-note {
@@ -442,14 +415,17 @@
           grid-column: auto;
         }
 
-        .features,
-        .prompt-layout,
         .workflow {
           grid-template-columns: repeat(2, 1fr);
         }
 
-        .prompt-types {
-          grid-template-columns: repeat(2, 1fr);
+        .quickstart {
+          grid-template-columns: 1fr;
+        }
+
+        .quickstart-template {
+          border-left: 0;
+          border-top: 1px solid var(--border);
         }
 
         .gallery {
@@ -473,11 +449,12 @@
           flex-wrap: wrap;
         }
 
-        .features,
-        .prompt-layout,
-        .prompt-types,
         .workflow {
           grid-template-columns: 1fr;
+        }
+
+        .feature {
+          max-width: none;
         }
       }
     </style>
@@ -524,73 +501,48 @@
           <h2 id="rules-title">Built-in constraints</h2>
           <p class="section-note">The skill narrows visual choices so agents can focus on the diagram's actual meaning.</p>
         </div>
-        <div class="features">
-          <div class="feature"><strong>680px viewBox</strong><span>Predictable width for docs and chat surfaces.</span></div>
-          <div class="feature"><strong>Two text sizes</strong><span>14px labels and 12px captions.</span></div>
-          <div class="feature"><strong>Color ramps</strong><span>Nine reusable ramps with light and dark variants.</span></div>
-          <div class="feature"><strong>English default</strong><span>Other languages only when requested.</span></div>
-          <div class="feature"><strong>Export-safe lines</strong><span>Connector classes that survive PNG conversion.</span></div>
-        </div>
+        <ul class="features">
+          <li class="feature"><strong>680px viewBox</strong><span>Predictable width for docs and chat surfaces.</span></li>
+          <li class="feature"><strong>Two text sizes</strong><span>14px labels and 12px captions.</span></li>
+          <li class="feature"><strong>Color ramps</strong><span>Nine reusable ramps with light and dark variants.</span></li>
+          <li class="feature"><strong>English default</strong><span>Other languages only when requested.</span></li>
+          <li class="feature"><strong>Export-safe lines</strong><span>Connector classes that survive PNG conversion.</span></li>
+        </ul>
       </section>
 
       <section id="prompting" class="section" aria-labelledby="prompting-title">
         <div class="section-head">
-          <h2 id="prompting-title">Prompting guide</h2>
-          <p class="section-note">The trigger is the user's visual intent, not just explicit words like draw or diagram. These examples are the baseline for when the skill should engage.</p>
+          <h2 id="prompting-title">QuickStart prompts</h2>
+          <p class="section-note">Use these four intent patterns as the default way to trigger the skill.</p>
         </div>
-        <div class="prompt-layout">
-          <div>
-            <div class="prompt-card">
-              <h3><span>1</span>Process request</h3>
-              <p>"Show me how this process works" should map to a flowchart, even if the user never says the word flowchart.</p>
+        <div class="quickstart">
+          <div class="quickstart-steps">
+            <div class="quickstart-step">
+              <b>1</b>
+              <div><strong>Process</strong><code>"Show me how this process works" -> flowchart</code></div>
             </div>
-            <div class="prompt-card">
-              <h3><span>2</span>Data request</h3>
-              <p>When a user uploads a CSV and asks "What does the data show?", create a simple static SVG chart if the data is small, or hand off to a richer charting workflow.</p>
+            <div class="quickstart-step">
+              <b>2</b>
+              <div><strong>Data</strong><code>Upload CSV + "What does the data show?" -> static SVG chart or charting handoff</code></div>
             </div>
-            <div class="prompt-card">
-              <h3><span>3</span>Decision request</h3>
-              <p>"Help me decide between two different options" should produce a side-by-side comparison with aligned tradeoff rows.</p>
+            <div class="quickstart-step">
+              <b>3</b>
+              <div><strong>Decision</strong><code>"Help me decide between two different options" -> side-by-side comparison</code></div>
             </div>
-            <div class="prompt-card">
-              <h3><span>4</span>System or concept request</h3>
-              <p>"Visualize this system or concept" should produce a structural or conceptual diagram alongside a concise explanation.</p>
+            <div class="quickstart-step">
+              <b>4</b>
+              <div><strong>System or concept</strong><code>"Visualize this system or concept" -> structural/conceptual diagram</code></div>
             </div>
           </div>
-          <div class="prompt-template">
-            <h3>Reusable prompt</h3>
+          <div class="quickstart-template">
+            <h3>Copy prompt</h3>
             <pre>Use svg-tech-diagram.
 Visualize [process / data / options / system / concept].
 Intent: [process flow / data summary / decision comparison / system concept].
 Audience: [beginner / engineer / executive].
 Scope: include [key parts], skip [details].
 Output: create an SVG file and render it in Codex.</pre>
-            <div class="prompt-anatomy" aria-label="Prompt anatomy">
-              <h4>Prompt anatomy</h4>
-              <div class="prompt-row"><strong>Intent</strong><span>Process, data, decision, or system/concept visualization.</span></div>
-              <div class="prompt-row"><strong>Subject</strong><span>The specific system, protocol, dataset, process, or options.</span></div>
-              <div class="prompt-row"><strong>Audience</strong><span>The reader's level, so labels use the right amount of detail.</span></div>
-              <div class="prompt-row"><strong>Scope</strong><span>The layers, actors, or edge cases that must appear or stay out.</span></div>
-              <div class="prompt-row"><strong>Delivery</strong><span>Whether to render in Codex, export PNG, or keep only the SVG.</span></div>
-            </div>
-          </div>
-        </div>
-        <div class="prompt-types" aria-label="Prompt examples by diagram type">
-          <div class="prompt-type">
-            <strong>Process</strong>
-            <code>Show me how this process works.</code>
-          </div>
-          <div class="prompt-type">
-            <strong>Data</strong>
-            <code>Upload a CSV and ask: What does the data show?</code>
-          </div>
-          <div class="prompt-type">
-            <strong>Decision</strong>
-            <code>Help me decide between two different options.</code>
-          </div>
-          <div class="prompt-type">
-            <strong>System or concept</strong>
-            <code>Visualize this system or concept.</code>
+            <p class="quickstart-note">Default diagram text is English unless another language is explicitly requested.</p>
           </div>
         </div>
         <p class="source-note">Prompting model inspired by the way custom visuals are requested and iterated in chat. See <a href="https://support.claude.com/en/articles/13979539-custom-visuals-in-chat-and-cowork">Claude custom visuals</a>.</p>
