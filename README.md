@@ -1,6 +1,6 @@
 # SVG Technical Diagram Skill
 
-A portable skill for generating professional, consistent SVG diagrams in technical content. Designed to be **AI-agnostic** — works with Claude (via Claude Code skills), Cursor, Cline, Continue, custom GPT agents, or any LLM-powered tool.
+A portable skill for generating professional, consistent SVG visuals in technical content. Designed to be **AI-agnostic** — works with Claude (via Claude Code skills), Cursor, Cline, Continue, custom GPT agents, or any LLM-powered tool.
 
 Project page: https://catundercar.github.io/svg-tech-diagram/
 
@@ -30,7 +30,7 @@ svg-tech-diagram/
 │   ├── color-system.md         # 9 color ramps + usage rules
 │   ├── typography.md           # 2 font sizes + char-width math
 │   ├── layout-rules.md         # Spacing, viewBox, alignment
-│   ├── diagram-types.md        # Flowchart / structural / conceptual / comparison
+│   ├── diagram-types.md        # Visual trigger mapping + diagram types
 │   └── anti-patterns.md        # Common mistakes — read when stuck
 └── assets/
     └── snippets/
@@ -110,8 +110,9 @@ For platforms where you upload reference files (OpenAI Custom GPTs, Claude Proje
 
 ```
 You have access to a knowledge base for generating SVG technical diagrams.
-When the user requests a diagram, illustration, flowchart, or visualization
-of a technical concept, follow these steps:
+When the user asks to show how a process works, asks what uploaded data shows,
+asks for help deciding between options, asks to visualize a system/concept, or
+explicitly requests a diagram/illustration/flowchart, follow these steps:
 
 1. Read SKILL.md for the workflow and 5 unbreakable rules
 2. Read references/color-system.md before placing colored elements
@@ -127,7 +128,7 @@ Treat the files as a retrieval source. Index them with embeddings, retrieve base
 
 ## How an AI uses this skill (example flow)
 
-When a user says "draw a diagram of the OAuth 2.0 flow", a well-instructed AI:
+When a user says "show me how this process works", a well-instructed AI:
 
 1. **Reads SKILL.md** → identifies this as a flowchart request
 2. **Reads references/color-system.md** → picks 2-3 ramps for the categories (e.g., `c-blue` for client, `c-purple` for auth server, `c-gray` for resources)
@@ -148,14 +149,14 @@ If you only want certain diagram types (e.g., your project never needs conceptua
 
 ## Verifying it works
 
-Test with these prompts:
+Test with these prompt triggers:
 
-1. *"Draw a flowchart showing how a CI/CD pipeline works."*
-2. *"Show me the architecture of a typical three-tier web application."*
-3. *"Compare REST and GraphQL with a side-by-side diagram."*
-4. *"Illustrate how a hash table handles collisions."*
+1. *"Show me how this process works."*
+2. Upload a small CSV/table and ask: *"What does the data show?"*
+3. *"Help me decide between two different options."*
+4. *"Visualize this system or concept."*
 
-A correctly-using AI should produce diagrams with:
+A correctly-using AI should produce a flowchart, a limited static data visual or charting handoff, a side-by-side comparison, or a structural/conceptual diagram. SVG outputs should have:
 - viewBox `0 0 680 H`
 - Consistent ramp colors (not random hex)
 - All text using `t`/`ts`/`th` classes
@@ -176,6 +177,6 @@ If you encounter cases where the skill produces poor output, the most likely cul
 
 1. The AI didn't actually read the reference files (check your integration)
 2. A common case isn't covered by the snippets (consider adding one)
-3. The user's request doesn't fit the 4 diagram types (the skill might politely refuse — that's correct)
+3. The user's request needs an interactive chart or dashboard, which should use a charting/HTML workflow instead of this static SVG skill
 
 Improvements should usually go into `references/anti-patterns.md` (so future AIs avoid the same mistake) or `assets/snippets/components.md` (so future AIs have a ready-made solution).

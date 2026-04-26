@@ -536,38 +536,39 @@
       <section id="prompting" class="section" aria-labelledby="prompting-title">
         <div class="section-head">
           <h2 id="prompting-title">Prompting guide</h2>
-          <p class="section-note">Use the prompt to tell the agent when a visual is better than prose, what shape the visual should take, and what should happen after the SVG is created.</p>
+          <p class="section-note">The trigger is the user's visual intent, not just explicit words like draw or diagram. These examples are the baseline for when the skill should engage.</p>
         </div>
         <div class="prompt-layout">
           <div>
             <div class="prompt-card">
-              <h3><span>1</span>Ask directly for a visual</h3>
-              <p>Use verbs like draw, show, visualize, compare, or diagram. The skill is meant for moments where a diagram explains the idea faster than a paragraph.</p>
+              <h3><span>1</span>Process request</h3>
+              <p>"Show me how this process works" should map to a flowchart, even if the user never says the word flowchart.</p>
             </div>
             <div class="prompt-card">
-              <h3><span>2</span>Name the diagram type</h3>
-              <p>Ask for a flowchart for steps, structural diagram for architecture, conceptual diagram for intuition, or comparison diagram for tradeoffs.</p>
+              <h3><span>2</span>Data request</h3>
+              <p>When a user uploads a CSV and asks "What does the data show?", create a simple static SVG chart if the data is small, or hand off to a richer charting workflow.</p>
             </div>
             <div class="prompt-card">
-              <h3><span>3</span>Set audience and scope</h3>
-              <p>Say who it is for and what to include or skip. This keeps labels short and prevents the SVG from turning into a wall of text.</p>
+              <h3><span>3</span>Decision request</h3>
+              <p>"Help me decide between two different options" should produce a side-by-side comparison with aligned tradeoff rows.</p>
             </div>
             <div class="prompt-card">
-              <h3><span>4</span>Iterate after render</h3>
-              <p>Ask follow-ups such as simplify labels, add the cache layer, make it conceptual, switch to Chinese, or export a PNG preview.</p>
+              <h3><span>4</span>System or concept request</h3>
+              <p>"Visualize this system or concept" should produce a structural or conceptual diagram alongside a concise explanation.</p>
             </div>
           </div>
           <div class="prompt-template">
             <h3>Reusable prompt</h3>
             <pre>Use svg-tech-diagram.
-Show how [technical concept] works as a [diagram type].
+Visualize [process / data / options / system / concept].
+Intent: [process flow / data summary / decision comparison / system concept].
 Audience: [beginner / engineer / executive].
 Scope: include [key parts], skip [details].
 Output: create an SVG file and render it in Codex.</pre>
             <div class="prompt-anatomy" aria-label="Prompt anatomy">
               <h4>Prompt anatomy</h4>
-              <div class="prompt-row"><strong>Subject</strong><span>The system, protocol, process, or tradeoff to explain.</span></div>
-              <div class="prompt-row"><strong>Format</strong><span>The diagram family: flowchart, structural, conceptual, or comparison.</span></div>
+              <div class="prompt-row"><strong>Intent</strong><span>Process, data, decision, or system/concept visualization.</span></div>
+              <div class="prompt-row"><strong>Subject</strong><span>The specific system, protocol, dataset, process, or options.</span></div>
               <div class="prompt-row"><strong>Audience</strong><span>The reader's level, so labels use the right amount of detail.</span></div>
               <div class="prompt-row"><strong>Scope</strong><span>The layers, actors, or edge cases that must appear or stay out.</span></div>
               <div class="prompt-row"><strong>Delivery</strong><span>Whether to render in Codex, export PNG, or keep only the SVG.</span></div>
@@ -576,20 +577,20 @@ Output: create an SVG file and render it in Codex.</pre>
         </div>
         <div class="prompt-types" aria-label="Prompt examples by diagram type">
           <div class="prompt-type">
-            <strong>Flowchart</strong>
-            <code>Show the OAuth login flow as a flowchart.</code>
+            <strong>Process</strong>
+            <code>Show me how this process works.</code>
           </div>
           <div class="prompt-type">
-            <strong>Structural</strong>
-            <code>Diagram the architecture of a three-tier web app.</code>
+            <strong>Data</strong>
+            <code>Upload a CSV and ask: What does the data show?</code>
           </div>
           <div class="prompt-type">
-            <strong>Conceptual</strong>
-            <code>Explain TCP congestion control with a conceptual diagram.</code>
+            <strong>Decision</strong>
+            <code>Help me decide between two different options.</code>
           </div>
           <div class="prompt-type">
-            <strong>Comparison</strong>
-            <code>Compare REST and GraphQL side by side.</code>
+            <strong>System or concept</strong>
+            <code>Visualize this system or concept.</code>
           </div>
         </div>
         <p class="source-note">Prompting model inspired by the way custom visuals are requested and iterated in chat. See <a href="https://support.claude.com/en/articles/13979539-custom-visuals-in-chat-and-cowork">Claude custom visuals</a>.</p>

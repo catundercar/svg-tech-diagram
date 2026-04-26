@@ -1,11 +1,20 @@
 # Diagram Types
 
-Four types cover 95% of technical diagrams. Pick one; don't mix.
+Four diagram types cover most technical visuals. The trigger model follows these chat-style requests:
+
+| User asks | Output |
+|-----------|--------|
+| "Show me how this process works" | Flowchart |
+| Uploads a CSV/table and asks "What does the data show?" | Static data visual if small; otherwise use a charting/HTML workflow |
+| "Help me decide between two different options" | Comparison diagram |
+| "Visualize this system or concept" | Structural or conceptual diagram |
+
+Pick one visual direction; don't mix diagram families in a single SVG.
 
 ## 1. Flowchart
 
 **When**: Sequential process, decision branches, request lifecycles, "what happens when X".
-**Trigger phrases**: "walk through", "step by step", "what's the flow", "show me the process".
+**Trigger phrases**: "show me how this process works", "walk through", "step by step", "what's the flow", "show me the process".
 **Layout**: Boxes connected by directional arrows. Top-down or left-right.
 
 ### Pattern: Linear top-down (most common)
@@ -64,7 +73,7 @@ Workers all the same color (they're peers). Source/sink in `c-gray`.
 ## 2. Structural diagram
 
 **When**: Things inside other things — system architecture, container hierarchies, file systems, organizational structure.
-**Trigger phrases**: "what's inside", "how is X organized", "show the architecture", "where does Y live".
+**Trigger phrases**: "visualize this system", "what's inside", "how is X organized", "show the architecture", "where does Y live".
 **Layout**: Outer container holds inner regions. Up to 2-3 nesting levels.
 
 ### Pattern: Container with side-by-side regions
@@ -125,7 +134,7 @@ External boxes use `c-gray` (they're "the world", not part of the system being d
 ## 3. Conceptual diagram
 
 **When**: Building intuition for an abstract mechanism — algorithms, data structures, ML concepts, physics.
-**Trigger phrases**: "how does X actually work", "explain X", "give me an intuition for X", "I don't get X".
+**Trigger phrases**: "visualize this concept", "how does X actually work", "explain X", "give me an intuition for X", "I don't get X".
 **Layout**: Spatial metaphor — draw the *mechanism*, not boxes describing it.
 
 ### Examples
@@ -165,7 +174,7 @@ The conceptual diagram is for the moment of "oh, *that's* what it's doing." Don'
 
 ## 4. Comparison diagram
 
-**When**: Showing two (or three) approaches side by side — "X vs Y", "before vs after", "approach A compared to approach B".
+**When**: Showing two (or three) approaches side by side — "help me decide between two different options", "X vs Y", "before vs after", "approach A compared to approach B".
 **Layout**: Two parallel columns with aligned rows for direct comparison.
 
 ### Pattern
@@ -196,13 +205,36 @@ The conceptual diagram is for the moment of "oh, *that's* what it's doing." Don'
 
 If the comparison has 4+ items, use a **table** in the markdown instead. Comparison diagrams are for visual side-by-side; tables are for dense factual comparison.
 
+## 5. Static data visual (limited)
+
+**When**: The user provides a small CSV/table or summarized data and asks "what does the data show?" or "chart this data".
+**Layout**: Simple bar, line, or scatter SVG with direct labels.
+
+Use this path only when:
+- The dataset is small enough to label directly (about 8 bars, 12 points, or fewer).
+- The user wants a static visual in docs/chat.
+- The chart does not need hover states, filters, zooming, or drill-down.
+
+If the user asks for an interactive chart, dashboard, exploratory analysis, or a large CSV, do not force it into this SVG skill. Use a charting library, notebook, or HTML artifact instead.
+
+### Tips
+
+- Prefer direct labels over legends.
+- Keep axes light with `.stroke-muted`.
+- Use 1-2 color ramps. Data charts become noisy quickly.
+- Mention the key takeaway in prose alongside the SVG.
+
 ## Type selection cheat sheet
 
 If the user says... → use this type:
 
 | User's words | Type |
 |--------------|------|
+| "show me how this process works" | Flowchart |
 | "show me how X works" | Flowchart (process) or Conceptual (mechanism) |
+| "what does the data show?" | Static data visual if small; otherwise charting/HTML workflow |
+| "help me decide between two different options" | Comparison |
+| "visualize this system or concept" | Structural (system) or Conceptual (idea/mechanism) |
 | "the steps of X" | Flowchart |
 | "the architecture of X" | Structural |
 | "what's inside X" | Structural |

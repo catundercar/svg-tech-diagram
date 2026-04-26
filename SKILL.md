@@ -1,6 +1,6 @@
 ---
 name: svg-tech-diagram
-description: Generate professional SVG diagrams for technical content - flowcharts, architecture diagrams, structural diagrams, and conceptual illustrations. Use this skill whenever the user asks to draw, visualize, illustrate, or diagram any technical concept (system architecture, data flow, algorithms, process steps, component relationships, source code structure). Also trigger when generating diagrams to embed in technical blogs, documentation, or presentations. Diagram text defaults to English unless the user explicitly requests another language. The skill enforces a unified visual language (color ramps, typography, spacing, dark-mode support) so output looks consistent and professional across diagrams.
+description: Generate professional SVG visuals for technical content and chat-style custom visual requests. Trigger when the user asks to show how a process works, asks what uploaded or tabular data shows, asks for help deciding between options, or asks to visualize a system or concept. Use flowcharts for process explanations, simple static SVG charts for small data summaries when SVG output fits, comparison diagrams for decisions, and structural or conceptual diagrams for systems and ideas. Diagram text defaults to English unless the user explicitly requests another language. The skill enforces a unified visual language (color ramps, typography, spacing, dark-mode support) so output looks consistent and professional across diagrams.
 ---
 
 # SVG Technical Diagram Skill
@@ -9,15 +9,17 @@ A skill for generating clean, professional SVG diagrams for technical content. O
 
 ## When to use
 
-Trigger on any of these intents:
-- "Draw / diagram / illustrate / visualize X" where X is technical
-- "Show me the architecture of Y"
-- "Make a flowchart for Z"
-- Generating figures for a technical blog, README, or doc
-- Explaining a concept where spatial layout helps (state machines, data flow, system topology)
+Trigger on chat-style visual intents, even when the user does not say "diagram". Treat these as the canonical trigger examples:
+- "Show me how this process works" -> create a flowchart.
+- "What does the data show?" after a CSV/table/upload -> create a simple static SVG chart only when the data is small and a static visual is enough.
+- "Help me decide between two different options" -> create a side-by-side comparison.
+- "Visualize this system or concept" -> create a structural or conceptual diagram alongside a concise explanation.
+- "Draw / diagram / illustrate / visualize X" where X is technical.
+- Generating figures for a technical blog, README, doc, or presentation.
 
 Do NOT use this skill for:
-- Charts/graphs of numerical data (use a charting library)
+- Fully interactive charts, dashboards, filters, hover tooltips, or exploratory data analysis (use HTML, a charting library, or a richer artifact)
+- Dense numerical charting where a plotting library would be clearer than hand-authored SVG
 - Database ER diagrams (use mermaid `erDiagram`)
 - Hand-drawn illustrations or logos
 - UI mockups (different design language)
@@ -32,12 +34,13 @@ Pick ONE based on the user's intent:
 
 | Intent | Type | Layout |
 |--------|------|--------|
-| "What are the steps / how does the request flow" | **Flowchart** | Top-down or left-right boxes connected by arrows |
+| "Show me how this process works" / "What are the steps?" / "How does the request flow?" | **Flowchart** | Top-down or left-right boxes connected by arrows |
 | "What's inside / how is X organized / show the architecture" | **Structural** | Outer container with nested regions |
-| "How does X actually work / give me intuition for X" | **Conceptual** | Spatial metaphor — draw the mechanism |
-| "Compare A and B side by side" | **Comparison** | Two parallel columns with aligned rows |
+| "Visualize this system or concept" / "How does X actually work?" | **Conceptual** or **Structural** | Spatial metaphor for mechanism, or nested regions for architecture |
+| "Help me decide between two different options" / "Compare A and B" | **Comparison** | Two parallel columns with aligned rows |
+| "What does the data show?" | **Static data visual** when simple; otherwise hand off | Small bar/line/scatter SVG with direct labels |
 
-If the user says "diagram" without further hints, default to **flowchart** for processes and **structural** for systems.
+If the user says "diagram" without further hints, default to **flowchart** for processes and **structural** for systems. If the user asks for interaction, filtering, drill-down, or chart analysis beyond a small static visual, explain that the SVG skill is not the right renderer and use a charting/HTML workflow instead.
 
 ## The 5 unbreakable rules
 
