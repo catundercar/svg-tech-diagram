@@ -2,6 +2,8 @@
 
 A portable skill for generating professional, consistent SVG diagrams in technical content. Designed to be **AI-agnostic** — works with Claude (via Claude Code skills), Cursor, Cline, Continue, custom GPT agents, or any LLM-powered tool.
 
+Project page: https://catundercar.github.io/svg-tech-diagram/
+
 ## What this gives you
 
 When any AI uses this skill, output SVG diagrams will have:
