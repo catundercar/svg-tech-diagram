@@ -31,9 +31,23 @@ Add fixtures by editing the `FIXTURES` list in `run.py`. Each fixture is a `Diag
 
 ## Usage
 
-The harness picks the LLM from env vars. If `ANTHROPIC_API_KEY` is set, it uses Anthropic; otherwise it falls back to OpenAI-compatible.
+Three ways to point the harness at a model. The harness picks the dispatcher from env vars (or from the `--ollama` shortcut).
 
-### Against any OpenAI-compatible endpoint
+### Local model via Ollama (no API key, no network)
+
+```bash
+# Start Ollama in the background, then pull a model that can produce SVG.
+ollama serve &
+ollama pull qwen3.6:latest   # 36B Q4_K_M — strong open-weight model that handles long structured prompts
+
+uv run --with openai python verify/run.py --ollama qwen3.6:latest
+```
+
+The `--ollama MODEL` flag sets `OPENAI_BASE_URL=http://localhost:11434/v1` and a placeholder `OPENAI_API_KEY` for you. Any Ollama-installed model works — use `ollama list` to see what's already pulled.
+
+Caveat: smaller models (≤ 8B) often can't follow the design system's long structured prompt. If a 7B/8B model fails most fixtures, that's the model, not the skill. Try a 30B+ MoE or dense model.
+
+### Any OpenAI-compatible endpoint
 
 ```bash
 OPENAI_API_KEY=sk-... \
@@ -42,9 +56,9 @@ OPENAI_MODEL=deepseek-chat \
     uv run --with openai python verify/run.py
 ```
 
-Works for DeepSeek, Qwen DashScope, Groq, Together, Ollama (`OPENAI_BASE_URL=http://localhost:11434/v1`), or any other endpoint that speaks the OpenAI chat-completions API.
+Works for DeepSeek, Qwen DashScope, Groq, Together, or any other endpoint that speaks the OpenAI chat-completions API.
 
-### Against Anthropic
+### Anthropic
 
 ```bash
 ANTHROPIC_API_KEY=sk-ant-... \
@@ -52,10 +66,11 @@ ANTHROPIC_MODEL=claude-sonnet-4-5 \
     uv run --with anthropic python verify/run.py
 ```
 
-### Subset
+### Subset of fixtures
 
 ```bash
-uv run --with openai python verify/run.py --only en_flowchart_http,zh_comparison_sync_async
+uv run --with openai python verify/run.py --ollama qwen3.6:latest \
+    --only en_flowchart_http,zh_comparison_sync_async
 ```
 
 ## When to use this

@@ -12,6 +12,9 @@ any environment, point it at a model, and you have a regression test for
 Usage
 -----
 
+    # Against a local Ollama model (no API key needed)
+    uv run --with openai python verify/run.py --ollama qwen3.6:latest
+
     # Against any OpenAI-compatible endpoint
     OPENAI_API_KEY=sk-... \\
     OPENAI_BASE_URL=https://api.deepseek.com/v1 \\
@@ -713,10 +716,41 @@ async def main_async(args: argparse.Namespace) -> int:
     return 0 if passed == len(records) else 1
 
 
+_DEFAULT_OLLAMA_BASE_URL = "http://localhost:11434/v1"
+
+
+def _apply_ollama_flag(model: str) -> None:
+    """Wire env vars so `_call_openai` hits a local Ollama instance.
+
+    Ollama's API server speaks the OpenAI chat-completions protocol at
+    /v1/chat/completions but doesn't check the API key — any non-empty
+    string works. We set placeholders only if the user hasn't already
+    set them explicitly.
+    """
+    os.environ.setdefault("OPENAI_API_KEY", "ollama")
+    os.environ.setdefault("OPENAI_BASE_URL", _DEFAULT_OLLAMA_BASE_URL)
+    os.environ["OPENAI_MODEL"] = model
+    # Clear any Anthropic creds so the dispatcher picks the OpenAI path.
+    os.environ.pop("ANTHROPIC_API_KEY", None)
+
+
 def main() -> int:
     p = argparse.ArgumentParser(description="stencil verification harness")
     p.add_argument("--only", default=None, help="Comma-separated fixture names")
-    return asyncio.run(main_async(p.parse_args()))
+    p.add_argument(
+        "--ollama",
+        metavar="MODEL",
+        default=None,
+        help=(
+            "Run against a local Ollama instance (default base URL "
+            f"{_DEFAULT_OLLAMA_BASE_URL}). MODEL is the Ollama model tag, "
+            "e.g. 'qwen3.6:latest' or 'llama3.1:8b'."
+        ),
+    )
+    args = p.parse_args()
+    if args.ollama:
+        _apply_ollama_flag(args.ollama)
+    return asyncio.run(main_async(args))
 
 
 if __name__ == "__main__":
