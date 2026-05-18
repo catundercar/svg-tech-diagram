@@ -1,2 +1,5 @@
 .DS_Store
-
+verify/output/
+__pycache__/
+.venv/
+*.pyc

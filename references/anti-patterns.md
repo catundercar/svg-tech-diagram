@@ -194,6 +194,53 @@ Both `text-anchor="middle"` (horizontal) and `dominant-baseline="central"` (vert
 
 **Fix**: SVG rects either have all four corners rounded or none. No partial rounding.
 
+## 21. CJK character width underestimated
+
+**Symptom**: A box labelled in Chinese / Japanese / Korean visibly overflows its `<rect>`, even though the character count was modest.
+
+**Cause**: CJK characters render roughly twice as wide as Latin characters at the same font size. The default formula `width = chars × 8` (for 14px medium) assumes Latin. A 6-character Chinese label like `"用户认证流程"` actually needs ~14px per character → ~84px, not 48px.
+
+**Fix**: When `target_language` is Chinese / Japanese / Korean — or any label is mixed CN/EN — use:
+
+```
+title_width    = (ASCII chars × 8)  + (CJK chars × 14)
+subtitle_width = (ASCII chars × 7)  + (CJK chars × 12)
+```
+
+API names (`OAuth`, `JSON`, `Redis`) stay Latin and use the Latin formula. Mixed labels add the two contributions.
+
+## 22. `text-anchor="end"` leftward bleed
+
+**Symptom**: Right-aligned labels at the left margin (e.g. state callouts beside a vertical lifeline) clip on the left edge of the viewBox. The visible text starts in the middle of a word.
+
+**Cause**: `text-anchor="end"` makes the `x` attribute the END of the text — the text extends LEFTWARD from `x`. A 10-character label at `x=40` ends at `x=40` and starts at roughly `x=-40`, which is outside the viewBox.
+
+**Fix**: Either flip to `text-anchor="start"` and place labels on the right margin instead (the default for callouts), or move `x` rightward to leave room: for a 100px-wide label use `x ≥ 140`. If you must use left-side `text-anchor="end"` labels, compute the leftmost point and verify it's ≥ 40.
+
+## 23. Forcing peers into the same ramp loses hierarchy
+
+**Symptom**: A layered architecture (view → state → service) has all three layers in the same color. The diagram is "correct" by the anti-rainbow rule but you can no longer tell the layers apart at a glance.
+
+**Cause**: Over-application of "peer nodes share a ramp." Layered structures are *ordered peers* — they're peers in role but not in tier. The hierarchy needs to be visible.
+
+**Fix**: Layered / tiered structures may use **2-3 distinct ramps** to make the layers scannable. This is not rainbow trap — the colors are encoding tier identity. Apply different ramps when you genuinely want the reader to perceive levels (L1/L2/L3, view/state/service, ingest/compute/serve). Reserve the "peers share a ramp" rule for unordered peers (three sibling services, four equivalent worker nodes).
+
+## 24. Status colors used as decoration
+
+**Symptom**: A "Message bus" box is `c-amber`, a "Postgres cluster" box is `c-coral`, a "View layer" box is `c-blue`. None of these things carry status meaning, but they're colored as if they do — and the reader subconsciously reads "warning", "danger", "info" where none was intended.
+
+**Cause**: The model reaching for variety and picking `c-amber` / `c-red` / `c-blue` / `c-green` as if they were generic categories. They aren't — they're UI status colors.
+
+**Fix**: Generic non-status nodes come from `c-purple`, `c-teal`, `c-coral`, `c-pink`, with `c-gray` for neutral. Use `c-blue` / `c-green` / `c-amber` / `c-red` only when the node literally represents info / success / warning / error. If you want a third category color and you've already used `c-purple` and `c-teal`, pick `c-coral` or `c-pink`, not `c-amber`.
+
+## 25. Illustrative drawing reverts to boxes
+
+**Symptom**: Asked for "how does attention work", the model produces rounded rectangles labelled "Query", "Key", "Value", "Output" with arrows between them. Technically correct, but the user wanted to *understand* attention, not see its components listed.
+
+**Cause**: Defaulting to flowchart / structural shape vocabulary even when the request was for intuition. Reaching for rounded rects because they're safe.
+
+**Fix**: For "how does X work" / "explain X" / "I don't get X" / "give me intuition for X", reach for illustrative — freeform shapes, spatial metaphors, color encoding intensity. A row of tokens with a fan of weight-scaled lines tells the attention story; four labelled boxes do not. See `illustrative-diagrams.md`. If your "explanation" diagram has only labelled rectangles, you've drawn the wrong type.
+
 ## Quick diagnosis flowchart
 
 If your output looks wrong, ask in this order:

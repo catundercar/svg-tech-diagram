@@ -1,49 +1,66 @@
-# SVG Technical Diagram Skill
+# Stencil — technical diagrams as a constrained design system
 
-A portable skill for generating professional, consistent SVG visuals in technical content. Designed to be **AI-agnostic** — works with Claude (via Claude Code skills), Cursor, Cline, Continue, custom GPT agents, or any LLM-powered tool.
+A portable skill for generating clean, consistent SVG diagrams from any LLM-driven environment. AI-agnostic — works with Claude (via Claude Code skills), Cursor, Cline, Continue, custom GPTs, or any tool that can read a directory of markdown files and follow instructions.
 
 Project page: https://catundercar.github.io/svg-tech-diagram/
 
 ## What this gives you
 
-When any AI uses this skill, output SVG diagrams will have:
+When any model uses this skill, the output gets:
 
-- ✅ **Consistent visual language** — same color ramps, fonts, and spacing across all diagrams from any AI
-- ✅ **Automatic dark mode** — every diagram works in both light and dark themes
-- ✅ **Predictable layout** — fixed 680px viewBox, computed dimensions, no overflowing text
-- ✅ **Self-contained** — single `<svg>` element, no external CSS or JS dependencies
-- ✅ **English by default** — diagram text is English unless the user explicitly asks for another language
-- ✅ **No obvious AI artifacts** — no rainbow colors, no random fonts, no overlapping boxes
+- **Consistent visual language** — same 9 color ramps, two font sizes, and spacing constants across every diagram, so a series of them looks like one designer drew them
+- **Automatic dark mode** — every diagram works in both light and dark themes via CSS class switching, with no per-diagram theme code
+- **Predictable layout** — fixed 680px viewBox, computed dimensions, no overflowing text
+- **Self-contained output** — a single `<svg>` element with no external CSS or JS dependencies, paste-able into any HTML or markdown context
+- **English by default** — diagram text is English unless the user explicitly asks for another language; CJK box-width math is built into the skill
+- **No obvious AI artifacts** — no rainbow color cycling, no random fonts, no overlapping boxes, no emoji
+
+The skill is opinionated on purpose. Constraints enable quality: by restricting font sizes to two and colors to nine ramps, the model isn't making aesthetic decisions, it's making content decisions.
+
+## Diagram families
+
+Five output shapes, with carve-outs:
+
+| Family | When | Renderer |
+|---|---|---|
+| **Flowchart** | sequential steps, decisions, request lifecycles | hand-written SVG |
+| **Structural** | things inside things — architectures, hierarchies | hand-written SVG |
+| **Illustrative** | "how does X actually work" — mechanism drawings, spatial metaphors | hand-written SVG, freeform shapes |
+| **Comparison** | "A vs B", aligned-row side-by-side | hand-written SVG |
+| **ERD / classDiagram** | database schemas, class hierarchies | mermaid.js + post-render DOM cleanup |
+
+The illustrative family is the headline. When a user asks *"how does X work"*, the right answer is rarely a flowchart — it's a picture of the mechanism. A funnel scattering items for a hash table, a fanned set of weight lines for attention, a contour surface with a ball rolling down for gradient descent. See `references/illustrative-diagrams.md` for the full module.
 
 ## Skill structure
 
 ```
 svg-tech-diagram/
-├── SKILL.md                    # Main entry point — AI reads this first
-├── README.md                   # This file (for humans)
-├── examples/                   # Complete diagrams covering each major diagram type
-│   ├── comparison-rest-graphql.svg / .png
-│   ├── conceptual-tcp-handshake.svg / .png
-│   ├── flowchart-dns-resolution.svg / .png
-│   └── structural-edge-service.svg / .png
-├── references/                 # Detailed guides, loaded as needed
-│   ├── color-system.md         # 9 color ramps + usage rules
-│   ├── typography.md           # 2 font sizes + char-width math
-│   ├── layout-rules.md         # Spacing, viewBox, alignment
-│   ├── diagram-types.md        # Visual trigger mapping + diagram types
-│   └── anti-patterns.md        # Common mistakes — read when stuck
-└── assets/
-    └── snippets/
-        ├── base-template.svg   # Starting-point SVG with all CSS classes
-        ├── components.md       # Copy-paste box / arrow / container snippets
-        ├── example-flowchart.svg
-        └── example-structural.svg
+├── SKILL.md                          # Entry point — read first
+├── README.md                         # This file (for humans)
+├── examples/                         # Complete generated diagrams + PNG previews
+├── references/                       # Modules loaded on demand
+│   ├── color-system.md               # 9 color ramps + usage rules
+│   ├── typography.md                 # Two font sizes + char-width math (incl. CJK)
+│   ├── layout-rules.md               # Spacing, viewBox, alignment, self-check list
+│   ├── diagram-types.md              # Reference vs Intuition families + routing table
+│   ├── illustrative-diagrams.md      # The mechanism-drawing module
+│   └── anti-patterns.md              # 25 known failure modes — read when stuck
+├── assets/
+│   └── snippets/
+│       ├── base-template.svg         # Starting-point SVG with all CSS classes
+│       ├── components.md             # Copy-paste box / arrow / container snippets
+│       ├── example-flowchart.svg     # Complete flowchart few-shot
+│       ├── example-structural.svg    # Complete structural few-shot
+│       ├── example-comparison.svg    # Complete comparison few-shot (aligned rows)
+│       └── mermaid-erd.html          # ERD recipe (mermaid init + DOM cleanup)
+└── verify/
+    ├── run.py                        # Verification harness — 8 fixtures, validator, preview
+    └── README.md                     # How to run the harness against any LLM
 ```
 
 ## Examples
 
-These examples are complete self-contained SVGs generated with the skill.
-PNG previews are committed because some Markdown viewers block local SVG image rendering.
+These are complete self-contained SVGs generated by the skill. PNG previews are committed because some Markdown viewers block local SVG image rendering.
 
 ### Flowchart
 
@@ -57,7 +74,7 @@ PNG previews are committed because some Markdown viewers block local SVG image r
 
 [SVG source](examples/structural-edge-service.svg)
 
-### Conceptual
+### Illustrative
 
 ![TCP three-way handshake](examples/conceptual-tcp-handshake.png)
 
@@ -69,114 +86,101 @@ PNG previews are committed because some Markdown viewers block local SVG image r
 
 [SVG source](examples/comparison-rest-graphql.svg)
 
-## Integration guides
+## Integration
 
-### Option 1: Codex
+### Claude Code, Codex, Cursor with skills support
 
-Place this folder where Codex can read it, then ask Codex to use the skill when drawing a technical diagram. In Codex desktop, the skill prefers writing a local `.svg` file and opening it in the in-app browser with a `file://` URL so the result is rendered immediately.
+Drop the entire `svg-tech-diagram/` folder into the agent's skills directory. The agent auto-discovers it via the `description` in `SKILL.md` frontmatter and loads references on demand.
 
-When exporting PNGs with `rsvg-convert`, use a background color if the target viewer does not handle transparent PNGs well:
+When delivering inside Codex Desktop or Claude Code, the skill prefers writing a local `.svg` file and opening it in the in-app browser with a `file://` URL so the user sees the rendered output, not the source.
 
-```bash
-rsvg-convert examples/flowchart-dns-resolution.svg -w 1360 -b white -o flowchart-dns-resolution.png
-```
+### Cursor / Cline / Continue (rules-based, no skills system)
 
-The skill uses `.stroke-main` and `.stroke-muted` classes for connector lines. Avoid `stroke="var(...)"` on lines and paths; some SVG-to-PNG exporters drop those strokes.
+These tools read project-level instructions. Two paths:
 
-### Option 2: Anthropic Claude (skills feature)
+**Reference the skill in your project's instruction file:**
 
-If you're using Claude through a system that supports the [Skills feature](https://docs.claude.com/en/docs/agents/skills) (Claude.ai, Claude API, or Claude Code), drop the entire `svg-tech-diagram/` folder into the skills directory. Claude auto-discovers it via the `description` in SKILL.md frontmatter.
-
-### Option 3: Cursor / Cline / Continue (rules-based AI)
-
-These tools read project-level instructions. Two ways:
-
-**A) Reference the skill in your project's instruction file**:
 ```markdown
-<!-- .cursorrules or .clinerules or similar -->
-When generating SVG diagrams for technical content, read and follow
-the rules in svg-tech-diagram/SKILL.md, including the references it
-points to. Always start from svg-tech-diagram/assets/snippets/base-template.svg.
+<!-- .cursorrules / .clinerules / similar -->
+When generating SVG diagrams for technical content, read and follow the rules
+in svg-tech-diagram/SKILL.md, including any references it points to. Start
+from svg-tech-diagram/assets/snippets/base-template.svg.
 ```
 
-**B) Inline the SKILL.md content** into your project rules — paste the body of SKILL.md (without the YAML frontmatter) directly into your `.cursorrules`. Bulkier but works without filesystem access.
+**Or inline `SKILL.md`** into your rules file — paste the body (without YAML frontmatter) directly into `.cursorrules`. Bulkier but works without filesystem access.
 
-### Option 4: Custom GPT / agent platforms
+### Custom GPT / Claude Projects (knowledge files)
 
-For platforms where you upload reference files (OpenAI Custom GPTs, Claude Projects, etc.):
-
-1. Upload all files in `svg-tech-diagram/` as knowledge/reference files
-2. In the system prompt, add:
+Upload everything in `svg-tech-diagram/` as knowledge / reference files. In the system prompt:
 
 ```
-You have access to a knowledge base for generating SVG technical diagrams.
-When the user asks to show how a process works, asks what uploaded data shows,
-asks for help deciding between options, asks to visualize a system/concept, or
-explicitly requests a diagram/illustration/flowchart, follow these steps:
+You have a knowledge base for generating SVG technical diagrams. When the
+user asks how a process works, what data shows, to compare options, to
+visualize a system or concept, or to explain a mechanism with a picture:
 
-1. Read SKILL.md for the workflow and 5 unbreakable rules
-2. Read references/color-system.md before placing colored elements
-3. Use assets/snippets/base-template.svg as your starting point
-4. Refer to references/anti-patterns.md if your output looks off
+1. Read SKILL.md for the workflow and the 5 unbreakable rules.
+2. Read references/color-system.md before placing colored elements.
+3. For "how does X work / explain X" requests, read references/illustrative-diagrams.md.
+4. For database schemas, use assets/snippets/mermaid-erd.html, NOT SVG.
+5. Use assets/snippets/base-template.svg as the starting point.
+6. Refer to references/anti-patterns.md if output looks off.
 
-Output a single self-contained <svg> element, ready to embed.
+Output a single self-contained <svg> element (or HTML block for ERDs).
 ```
 
-### Option 5: API-based agents (LangChain, CrewAI, etc.)
+### Embedding-based retrieval (LangChain / CrewAI / similar)
 
-Treat the files as a retrieval source. Index them with embeddings, retrieve based on the user's diagram request, and inject the relevant chunks into the prompt context. The files are written in plain markdown and are retrieval-friendly.
-
-## How an AI uses this skill (example flow)
-
-When a user says "show me how this process works", a well-instructed AI:
-
-1. **Reads SKILL.md** → identifies this as a flowchart request
-2. **Reads references/color-system.md** → picks 2-3 ramps for the categories (e.g., `c-blue` for client, `c-purple` for auth server, `c-gray` for resources)
-3. **Reads references/diagram-types.md** (flowchart section) → confirms top-down layout, ≤8 boxes
-4. **Plans English labels** → unless the user explicitly requested another language
-5. **Plans box dimensions** → counts characters in each label, computes box widths
-6. **Copies base-template.svg** → fills in content
-7. **Self-checks** against the checklist in layout-rules.md
-8. **Outputs** the final SVG
-
-This takes the AI from "guessing what looks good" to "applying a designed system". Output quality becomes consistent.
-
-## Customization
-
-If your project needs brand colors or different conventions, modify `references/color-system.md` and `assets/snippets/base-template.svg`. The rest of the skill is generic enough to work unchanged.
-
-If you only want certain diagram types (e.g., your project never needs conceptual illustrations), you can delete those sections from `references/diagram-types.md` to reduce context load.
+Treat the files as a retrieval source. Index `SKILL.md` + every `references/*.md` with embeddings, retrieve based on the user's request, and inject the relevant chunks into context. The files are written in plain markdown to be retrieval-friendly.
 
 ## Verifying it works
 
-Test with these prompt triggers:
+The `verify/` directory ships an end-to-end harness:
 
-1. *"Show me how this process works."*
-2. Upload a small CSV/table and ask: *"What does the data show?"*
-3. *"Help me decide between two different options."*
-4. *"Visualize this system or concept."*
+```bash
+OPENAI_API_KEY=sk-... OPENAI_BASE_URL=https://api.deepseek.com/v1 OPENAI_MODEL=deepseek-chat \
+    uv run --with openai python verify/run.py
+```
 
-A correctly-using AI should produce a flowchart, a limited static data visual or charting handoff, a side-by-side comparison, or a structural/conceptual diagram. SVG outputs should have:
-- viewBox `0 0 680 H`
-- Consistent ramp colors (not random hex)
-- All text using `t`/`ts`/`th` classes
-- English text by default unless another language was requested
-- Dark-mode CSS rules included
-- Connector strokes using `.stroke-main`, `.stroke-muted`, or literal ramp hex values
-- No overlapping boxes or arrows-through-content
+Or against Anthropic:
 
-If output is missing any of these, the AI is ignoring the skill — usually because the skill files weren't loaded into context. Check your integration.
+```bash
+ANTHROPIC_API_KEY=sk-ant-... ANTHROPIC_MODEL=claude-sonnet-4-5 \
+    uv run --with anthropic python verify/run.py
+```
+
+Runs 8 hand-curated diagram intents through the model, validates the structural rules (viewBox, classes, bounds, connector fills), and writes `verify/output/index.html` with side-by-side previews and stats. See `verify/README.md` for fixture details and what the harness deliberately doesn't test.
+
+## Manual testing
+
+If you don't want to run the harness, try these prompts against an integrated agent and check the output:
+
+1. *"Show me how an HTTP request flows from a browser to a database."* — should be a flowchart, top-down.
+2. *"Compare REST and GraphQL side by side."* — should be a comparison diagram with aligned aspect rows.
+3. *"What does a microservice architecture look like?"* — should be a structural diagram with an outer container and inner regions.
+4. *"How does attention actually work in a transformer?"* — should be an illustrative diagram (token row, weight-scaled fanning lines), NOT a flowchart of layers.
+5. *"Show me the ERD for users, posts, and comments."* — should produce a `mermaid erDiagram` HTML block, not SVG.
+
+If any of these come back as the wrong family (a flowchart when an illustrative was warranted, four boxes when a mechanism drawing would have been better), the model is ignoring the routing table in `references/diagram-types.md`. Check your integration; the reference files might not be in context.
+
+## Customization
+
+If your project needs brand colors or different visual conventions:
+
+- Modify `references/color-system.md` and the `<style>` block in `assets/snippets/base-template.svg` together — the ramp definitions live in both places and must stay in sync.
+- Modify `references/typography.md` if you want different font sizes — but reconsider; the two-size constraint is doing real work.
+
+If you only need certain diagram types — e.g. you never need illustrative — you can delete the unused reference files to reduce context load. The routing table in `diagram-types.md` will still mention them; trim accordingly.
 
 ## License & attribution
 
-This skill distills design principles from Anthropic's internal `visualize` tool guidance, adapted for portable distribution. Free to use, modify, and redistribute. Attribution appreciated but not required.
+This skill distills design principles from Anthropic's internal `visualize` guidance, adapted for portable distribution. Free to use, modify, and redistribute. Attribution appreciated but not required.
 
 ## Feedback
 
 If you encounter cases where the skill produces poor output, the most likely culprits are:
 
-1. The AI didn't actually read the reference files (check your integration)
-2. A common case isn't covered by the snippets (consider adding one)
-3. The user's request needs an interactive chart or dashboard, which should use a charting/HTML workflow instead of this static SVG skill
+1. The model didn't actually read the reference files — check your integration's loading semantics.
+2. A common case isn't covered by the snippets — consider adding one (and contributing it back).
+3. The user's request needs interactivity or dashboarding, which should use a charting / HTML workflow instead of static SVG.
 
-Improvements should usually go into `references/anti-patterns.md` (so future AIs avoid the same mistake) or `assets/snippets/components.md` (so future AIs have a ready-made solution).
+Improvements typically go into `references/anti-patterns.md` (so future runs avoid the same mistake), `assets/snippets/components.md` (so they have a ready-made solution), or `verify/run.py`'s fixture list (so the regression test catches the case next time).

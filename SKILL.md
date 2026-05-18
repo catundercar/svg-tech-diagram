@@ -1,175 +1,124 @@
 ---
-name: svg-tech-diagram
-description: Generate professional SVG visuals for technical content and chat-style custom visual requests. Trigger when the user asks to show how a process works, asks what uploaded or tabular data shows, asks for help deciding between options, or asks to visualize a system or concept. Use flowcharts for process explanations, simple static SVG charts for small data summaries when SVG output fits, comparison diagrams for decisions, and structural or conceptual diagrams for systems and ideas. Diagram text defaults to English unless the user explicitly requests another language. The skill enforces a unified visual language (color ramps, typography, spacing, dark-mode support) so output looks consistent and professional across diagrams.
+name: stencil
+description: Generate professional SVG diagrams for technical content. Trigger on chat-style visual intents — "show me how this process works", "what's the architecture of X", "explain how X actually works", "compare A vs B", "draw / diagram / illustrate / visualize X technical" — even when the user doesn't say "diagram". Four diagram families covered (flowchart, structural, illustrative, comparison) plus a mermaid carve-out for database ERDs. Output is a single self-contained `<svg>` element (or an HTML block for ERDs) that drops into any markdown / chat / docs context. The skill enforces a unified design system — 9 color ramps, two font sizes, fixed viewBox, automatic dark mode — so a series of diagrams from different sessions feels like one designer made them.
 ---
 
-# SVG Technical Diagram Skill
+# Stencil
 
-A skill for generating clean, professional SVG diagrams for technical content. Output is a single self-contained `<svg>` element that renders inline in markdown, blog platforms, or any HTML context. All diagrams share a consistent visual language so a series of them feels like it came from one designer.
+A skill for generating clean technical diagrams that share one visual language. The name comes from the constraint mode: you don't get to pick fonts, colors, or layouts freely — you pick from a small set of templated choices, and the result is uniform across diagrams.
 
 ## When to use
 
-Trigger on chat-style visual intents, even when the user does not say "diagram". Treat these as the canonical trigger examples:
-- "Show me how this process works" -> create a flowchart.
-- "What does the data show?" after a CSV/table/upload -> create a simple static SVG chart only when the data is small and a static visual is enough.
-- "Help me decide between two different options" -> create a side-by-side comparison.
-- "Visualize this system or concept" -> create a structural or conceptual diagram alongside a concise explanation.
-- "Draw / diagram / illustrate / visualize X" where X is technical.
-- Generating figures for a technical blog, README, doc, or presentation.
+Trigger on **chat-style visual intent**, not just the literal word "diagram":
 
-Do NOT use this skill for:
-- Fully interactive charts, dashboards, filters, hover tooltips, or exploratory data analysis (use HTML, a charting library, or a richer artifact)
-- Dense numerical charting where a plotting library would be clearer than hand-authored SVG
-- Database ER diagrams (use mermaid `erDiagram`)
-- Hand-drawn illustrations or logos
-- UI mockups (different design language)
+- *"Show me how this process works"* / *"walk me through"* → flowchart
+- *"What's the architecture of X"* / *"how is X organized"* / *"what's inside X"* → structural
+- *"How does X actually work"* / *"explain X"* / *"I don't get X"* / *"give me intuition for X"* → illustrative
+- *"Help me decide between A and B"* / *"A vs B"* → comparison
+- *"Draw the database schema"* / *"show me the ERD"* → mermaid ERD (carve-out, see below)
+- Generating a figure for a doc, blog post, README, presentation
 
-## Language default
+**Route on the verb, not the noun.** Same subject, different diagram depending on intent:
 
-Use English for all diagram text by default: titles, node labels, subtitles, captions, arrow labels, `<title>`, and `<desc>`. Use another language only when the user explicitly asks for it, such as "use Chinese", "用中文", or "make the diagram in Japanese".
+| User says | Type | Why |
+|---|---|---|
+| "how do LLMs work" | Illustrative | Wants intuition, not a labelled box list |
+| "transformer architecture" | Structural | Wants the labelled box list |
+| "how does TCP work" | Illustrative | Wants the mechanism |
+| "TCP handshake sequence" | Flowchart | Wants the steps |
+| "how does gradient descent work" | Illustrative | Wants the picture |
+| "what are the training steps" | Flowchart | Wants the order |
+| "draw the database schema" | mermaid ERD | Layout is the hard part |
 
-## Quick decision: which diagram type?
+The full routing table lives in `references/diagram-types.md`.
 
-Pick ONE based on the user's intent:
+## Do NOT use this skill for
 
-| Intent | Type | Layout |
-|--------|------|--------|
-| "Show me how this process works" / "What are the steps?" / "How does the request flow?" | **Flowchart** | Top-down or left-right boxes connected by arrows |
-| "What's inside / how is X organized / show the architecture" | **Structural** | Outer container with nested regions |
-| "Visualize this system or concept" / "How does X actually work?" | **Conceptual** or **Structural** | Spatial metaphor for mechanism, or nested regions for architecture |
-| "Help me decide between two different options" / "Compare A and B" | **Comparison** | Two parallel columns with aligned rows |
-| "What does the data show?" | **Static data visual** when simple; otherwise hand off | Small bar/line/scatter SVG with direct labels |
-
-If the user says "diagram" without further hints, default to **flowchart** for processes and **structural** for systems. If the user asks for interaction, filtering, drill-down, or chart analysis beyond a small static visual, explain that the SVG skill is not the right renderer and use a charting/HTML workflow instead.
+- Fully interactive charts, dashboards, filters, hover tooltips, or exploratory data analysis — use HTML + a charting library
+- Dense numerical charting where a plotting library is the right tool — use Chart.js or D3 in HTML
+- Hand-drawn illustrations or logos — different design language
+- UI mockups, forms, dashboards — different rule set
 
 ## The 5 unbreakable rules
 
-These are the rules that, if violated, make output look amateur regardless of content quality:
+If these are violated, output looks amateur regardless of content quality:
 
-1. **viewBox width MUST be 680**. Always `viewBox="0 0 680 H"` where H is computed from content. This width is the de-facto standard for inline diagrams in chat/blog contexts.
-2. **Every `<text>` element MUST have a class** (`t`, `ts`, or `th`). Unclassed text inherits browser default and looks broken.
-3. **Only TWO font sizes**: 14px for box titles/labels (`class="t"` or `"th"`), 12px for subtitles/captions (`class="ts"`). No 10px, no 16px in diagrams.
-4. **Use color RAMPS, not arbitrary hex**. The 9 ramps in `references/color-system.md` cover every case. Same category = same ramp. Never invent your own colors.
-5. **Dark mode is mandatory**. Every fill/stroke must work on both white and near-black backgrounds. Use the provided `c-{ramp}` CSS classes — they handle this automatically.
+1. **viewBox width is 680**. Always `viewBox="0 0 680 H"` where H is computed from content. Mobile fallback: 380. Never invent a custom width.
+2. **Every `<text>` has class `t`, `th`, or `ts`**. Unclassed text inherits browser default and looks broken in either mode.
+3. **Only two font sizes**: 14px (`t` regular / `th` medium) for box titles and labels, 12px (`ts` regular) for subtitles. No 10px, no 16px in diagrams.
+4. **Use the 9 color ramps**, never arbitrary hex on shapes. Same category gets the same ramp. Maximum 3 ramps per diagram.
+5. **Dark mode is mandatory.** Use the provided `c-{ramp}` classes — they switch automatically. Never hardcode `fill="black"` or `fill="#333"` on text.
+
+## Two checks that catch most failures
+
+Run these mentally before writing each box and each arrow:
+
+- **Arrow intersection check.** Before drawing any `<line>` or `<path>`, mentally trace its coordinates against every box already placed. If the line crosses a rect that isn't its source or target, it will visibly slash through it — use an L-shaped `<path>` to route around. This applies to labels too.
+- **Box width from longest label.** Before sizing a `<rect>`, compute `rect_width = max(title_chars × 8, subtitle_chars × 7) + 24`. A box that "looks big enough" almost certainly isn't. Pad generously. CJK characters need `× 14` and `× 12` instead — see `references/typography.md`.
+
+Most "AI-generated diagram looks bad" failures trace to one of these two. Check them first.
 
 ## Workflow
 
-When the user requests a diagram:
+1. **Classify**. Pick exactly one diagram family from the routing table. If ambiguous, ask one clarifying question. Don't mix families in one SVG.
+2. **Plan layout** before writing any tag. How many nodes? What are the labels? Count characters in the longest label. Pick the ramp categories. Read the relevant module below.
+3. **Compute box dimensions** with the formula in rule 2 of the two checks.
+4. **Compute viewBox height** from `max(y + height) + 40`. Never guess H.
+5. **Write the SVG**, copying from `assets/snippets/base-template.svg`. Don't invent your own `<defs>` or color blocks.
+6. **Self-check** against the checklist in `references/layout-rules.md`. Run the two failure-catch rules above.
+7. **Output** a single self-contained `<svg>` element. No prose around it inside the tool call.
 
-### Step 1: Classify
-Identify the diagram type from the table above. If ambiguous, ask one clarifying question — don't guess.
+## Modules — load on demand
 
-### Step 2: Plan the layout (BEFORE writing SVG)
-Sketch in your head or in a comment:
-- How many boxes/nodes?
-- What are their English text labels, unless the user explicitly requested another language? Count the chars — see Step 4 width math.
-- What's the longest label?
-- Is it 1-line or 2-line content?
+This skill ships as a top-level overview plus reference files loaded only when needed. The current file is the overview. Read the matching reference before drawing:
 
-If you have **5+ boxes in a single horizontal row**, STOP — either wrap to 2 rows, shrink box width to ≤110px, or split into two diagrams. 4 boxes at full width is the maximum.
+- **Drawing any diagram** → `references/color-system.md` (which ramps for what), then `references/layout-rules.md` (spacing, alignment, viewBox math).
+- **Flowchart or structural** → `references/diagram-types.md` (patterns for each, when to use which).
+- **Illustrative diagram** → `references/illustrative-diagrams.md`. **Read this in full** — illustrative is the hardest and highest-value type, with rules that intentionally relax some of the universal rules above.
+- **Database schema / ERD** → `assets/snippets/mermaid-erd.html`. ERDs are the only case where this skill uses mermaid; they require the post-render DOM cleanup recipe in that file.
+- **Output looks off** → `references/anti-patterns.md`. Most failures are well-known and listed there.
 
-### Step 3: Compute box dimensions
+Always start from `assets/snippets/base-template.svg` and `assets/snippets/example-*.svg` rather than typing tags from scratch. Copy the structure, fill in your content.
 
-For each box, before placing:
+## Language default
 
-```
-title_width    = title_chars × 8     (14px font, weight 500)
-subtitle_width = subtitle_chars × 7  (12px font, weight 400)
-box_width      = max(title_width, subtitle_width) + 24
-box_height     = 44 (single line) | 56 (title + subtitle)
-```
+Use English for all diagram text by default — titles, labels, subtitles, captions, `<title>`, `<desc>`. Switch to another language only when the user explicitly asks ("use Chinese" / "用中文" / "make it in Japanese"). When using CJK, recompute box widths with the wider character math from `references/typography.md` — underestimating CJK width is the #1 cause of text overflowing its box.
 
-If your subtitle exceeds 5 words, shorten it. Long subtitles = box too wide = layout breaks.
+## Codex / Claude Code delivery mode
 
-### Step 4: Compute viewBox height
+When you're running in a context where you can write files and open a browser (Codex Desktop, Claude Code):
 
-After placing the bottom-most element:
-```
-H = max(y + height) + 40
-```
-The +40 is bottom padding. Don't guess H — compute it.
+1. Save the SVG to a `.svg` file in the workspace.
+2. Open it via `file://` in the in-app browser so the user sees the rendered output, not the source.
+3. Return the file path along with the inline SVG so the user can re-open or commit it.
 
-### Step 5: Write the SVG
-
-Use the snippets in `assets/snippets/`. Don't invent your own marker definitions or color schemes — copy the patterns.
-
-### Step 6: Self-check
-
-Before output, verify:
-- [ ] viewBox is `0 0 680 H` (exactly 680 wide)
-- [ ] Every `<text>` has class `t`, `ts`, or `th`
-- [ ] No two boxes overlap (left.x + left.w + 20 ≤ right.x)
-- [ ] No arrow crosses an unrelated box
-- [ ] No `<rect>` extends past x=640 or y=H-40
-- [ ] Connector `<path>` elements have `fill="none"`
-- [ ] Connector strokes use `.stroke-main`, `.stroke-muted`, or literal hex — never `stroke="var(...)"`, which can disappear in PNG export
-- [ ] One arrow marker `<defs>` at the top
-- [ ] No emoji, no gradients, no drop-shadows, no `<style>` blocks beyond the required base CSS
-- [ ] Diagram text is English unless the user explicitly requested another language
-
-### Step 7: Render in Codex when available
-
-When running inside Codex desktop and you create or update a local `.svg` file:
-- Save the SVG to a sensible filename in the current workspace, unless the user requested a specific path.
-- Use the Codex in-app browser to open the `file://` URL for that generated SVG.
-- Prefer the Browser Use skill/plugin with the `iab` backend. Follow its `SKILL.md` before browser work.
-- After navigation, verify the page title or URL and take a visible screenshot when the user asked to see the rendered result or when visual QA matters.
-- If the in-app browser is unavailable, report that clearly and provide the generated SVG path instead.
+For chat platforms that render inline SVG reliably (most modern markdown renderers, Anthropic/OpenAI artifacts), inline output is enough — but the file-on-disk variant is preferred when the option exists.
 
 ## Output format
 
-The SVG must be **self-contained** — paste-able into any HTML/markdown context:
-
 ```html
 <svg width="100%" viewBox="0 0 680 H" role="img" xmlns="http://www.w3.org/2000/svg">
-  <title>Short title for accessibility</title>
-  <desc>One-sentence description for screen readers</desc>
+  <title>Accessibility-friendly short title</title>
+  <desc>One-sentence description for screen readers.</desc>
 
-  <!-- 1. defs: arrow marker (always required) + styles -->
-  <defs>...</defs>
-  <style>...</style>
+  <defs>
+    <!-- arrow marker, always required -->
+  </defs>
 
-  <!-- 2. content: boxes, arrows, labels -->
-  ...
+  <style>
+    <!-- color ramp + text class definitions; copy from base-template.svg verbatim -->
+  </style>
+
+  <!-- diagram content: <g class="c-*"> groups of <rect>+<text>, <line>/<path> connectors, leader lines -->
 </svg>
 ```
 
-The base CSS classes (`t`, `ts`, `th`, `c-*`) and arrow marker definition are in `assets/snippets/base-template.svg` — copy from there as your starting point.
-
-## Codex delivery mode
-
-If the user is working in Codex and asks to "show", "render", "open", "preview", or "generate" the diagram without specifying inline-only output, prefer this delivery:
-
-1. Write a `.svg` file in the workspace.
-2. Open it in the Codex in-app browser using the generated SVG file's `file://` URL.
-3. Return the SVG file link and mention that it has been opened in the browser.
-
-For chat platforms that render inline SVG reliably, you may also include the inline `<svg>` in the final answer, but the local file plus browser preview is the primary Codex workflow.
-
-## Reference files
-
-When you need more detail on a topic, read the corresponding file:
-
-- **`references/color-system.md`** — All 9 color ramps with hex values, when to use which, text-on-color rules. **Read this every time** before placing the first colored element.
-- **`references/typography.md`** — Font classes, text alignment math, character width calibration table.
-- **`references/layout-rules.md`** — Spacing, alignment, viewBox math, common layout patterns.
-- **`references/diagram-types.md`** — Detailed guide for each diagram type (flowchart / structural / conceptual / comparison) with examples.
-- **`references/anti-patterns.md`** — Common mistakes and how to avoid them. **Read this if your first attempt looks off**.
-- **`assets/snippets/`** — Copy-paste SVG building blocks: arrow markers, boxes, connectors, complete templates.
-
-## Reading order for a fresh start
-
-If this is your first time using the skill:
-1. Read this SKILL.md (you're doing it)
-2. Read `references/color-system.md` — colors are the most-used element
-3. Skim `references/diagram-types.md` for the type you're drawing
-4. Open `assets/snippets/base-template.svg` and copy as starting point
-5. Use `references/anti-patterns.md` if something looks wrong
+Single self-contained element. No external CSS or JS dependencies. Paste-able into any HTML or markdown context.
 
 ## Philosophy
 
-**Why this skill exists**: AIs left to their own devices generate SVG diagrams that look like a 1995 PowerPoint — random colors, inconsistent fonts, overlapping boxes, no dark-mode support. This skill enforces a single visual language so a series of diagrams generated across multiple sessions and even different AIs all look like they came from one designer.
+**Constraints enable quality.** By restricting font sizes to two, colors to nine ramps, and viewBox to a fixed width, the model isn't making aesthetic decisions — it's making content decisions. The visual language is a stencil; what changes is what you stamp through it.
 
-**Core principle**: Constraints enable quality. By restricting font sizes to two, colors to nine ramps, and the viewBox to a fixed width, the AI doesn't have to make those decisions — it can focus on getting the content and structure right.
+**The illustrative type is the crown.** When a user asks "how does X actually work," the right answer is rarely a flowchart. It's a *picture of the mechanism* — a funnel scattering items into buckets for a hash table, a fanned set of weight lines for attention, a contour surface with a ball rolling down for gradient descent. Reach for illustrative when the user wants understanding, not reference. See `references/illustrative-diagrams.md`.
 
-**Anti-goal**: This is NOT a general SVG art skill. It produces clean, restrained, technical-content diagrams. If the user wants flashy illustrations, recommend they use a different tool.
+**Anti-goal**: this is not a general SVG art skill. It produces restrained technical diagrams, not flashy illustrations. If the user wants logos, art, or hand-drawn aesthetics, recommend a different tool.

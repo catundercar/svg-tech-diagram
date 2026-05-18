@@ -1,0 +1,125 @@
+<!--
+  Database schema / ER diagram template.
+
+  This is the ONE case in this skill where we use mermaid instead of
+  hand-written SVG. Schemas are header + N field rows + crow's-foot
+  connectors — that's a text-layout problem and SVG layout fails the same
+  way every time. mermaid.js erDiagram handles layout, cardinality, and
+  connector routing for free.
+
+  The init block below MUST be kept verbatim:
+  - fontFamily + fontSize are used by mermaid for layout measurement.
+    Deviating from them causes text to overflow its container.
+  - The theme variables align mermaid's output to this skill's design
+    system (neutral lineColor, c-gray text color, dark-mode aware).
+
+  After mermaid renders, two cleanup passes run in JavaScript:
+  1. Replace entity-box <path> elements (sharp corners by default) with
+     <rect rx="8"> matching the skill's box rounding.
+  2. Strip per-row borders so attribute rows read as text rows, not
+     individual boxes — alternating fill colors carry the row separation.
+
+  Works identically for `classDiagram` — swap the diagram source, init
+  stays the same.
+-->
+<style>
+  /* Mute internal dividers; let row alternation carry the separation. */
+  #erd svg.erDiagram .divider path { stroke-opacity: 0.5; }
+
+  /* Strip strokes from row rects (mermaid v11 generates these classes). */
+  #erd svg.erDiagram .row-rect-odd path,
+  #erd svg.erDiagram .row-rect-odd rect,
+  #erd svg.erDiagram .row-rect-even path,
+  #erd svg.erDiagram .row-rect-even rect { stroke: none !important; }
+</style>
+
+<div id="erd"></div>
+
+<script type="module">
+  import mermaid from 'https://esm.sh/mermaid@11/dist/mermaid.esm.min.mjs';
+
+  const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+  await document.fonts.ready;
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: 'base',
+    // KEEP THESE: fontFamily and fontSize are layout inputs, not just styling.
+    fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+    themeVariables: {
+      darkMode: dark,
+      fontSize: '13px',
+      fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+      lineColor: dark ? '#9c9a92' : '#73726c',
+      textColor: dark ? '#c2c0b6' : '#3d3d3a',
+    },
+  });
+
+  // Replace this source with the schema you want to render.
+  const source = `erDiagram
+    USERS ||--o{ POSTS : writes
+    POSTS ||--o{ COMMENTS : has
+    USERS {
+      uuid id PK
+      string email
+      timestamp created_at
+    }
+    POSTS {
+      uuid id PK
+      uuid user_id FK
+      string title
+      text body
+      timestamp published_at
+    }
+    COMMENTS {
+      uuid id PK
+      uuid post_id FK
+      uuid user_id FK
+      text body
+      timestamp created_at
+    }`;
+
+  const { svg } = await mermaid.render('erd-svg', source);
+  document.getElementById('erd').innerHTML = svg;
+
+  // --- Cleanup pass 1: round entity-box corners ---
+  // Mermaid draws each entity outline as a sharp-cornered <path>. We
+  // replace it with a <rect rx="8"> so it matches the rest of the skill's
+  // diagrams. We only touch the OUTERMOST path of each .node; the row
+  // stripes inside are left alone (they're handled by pass 2).
+  document.querySelectorAll('#erd svg.erDiagram .node').forEach(node => {
+    const firstPath = node.querySelector('path[d]');
+    if (!firstPath) return;
+    const d = firstPath.getAttribute('d');
+    const nums = d.match(/-?[\d.]+/g)?.map(Number);
+    if (!nums || nums.length < 8) return;
+
+    const xs = [nums[0], nums[2], nums[4], nums[6]];
+    const ys = [nums[1], nums[3], nums[5], nums[7]];
+    const x = Math.min(...xs);
+    const y = Math.min(...ys);
+    const w = Math.max(...xs) - x;
+    const h = Math.max(...ys) - y;
+
+    const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    rect.setAttribute('x', x);
+    rect.setAttribute('y', y);
+    rect.setAttribute('width', w);
+    rect.setAttribute('height', h);
+    rect.setAttribute('rx', '8');
+    for (const a of ['fill', 'stroke', 'stroke-width', 'class', 'style']) {
+      if (firstPath.hasAttribute(a)) rect.setAttribute(a, firstPath.getAttribute(a));
+    }
+    firstPath.replaceWith(rect);
+  });
+
+  // --- Cleanup pass 2: strip per-row borders ---
+  // mermaid v11 emits .row-rect-odd and .row-rect-even on alternate rows.
+  // We let the alternating fill carry the row separation, so the visible
+  // stroke can go.
+  document.querySelectorAll(
+    '#erd svg.erDiagram .row-rect-odd path, #erd svg.erDiagram .row-rect-even path'
+  ).forEach(p => {
+    p.setAttribute('stroke', 'none');
+  });
+</script>
