@@ -692,26 +692,57 @@ async def main_async(args: argparse.Namespace) -> int:
     system = build_system_prompt()
     print(f"[info] system prompt: {len(system)} chars")
 
-    records: list[RunRecord] = []
-    for fx in selected:
-        print(f"[run] {fx.name} … ", end="", flush=True)
-        rec = await run_one(system, fx)
-        records.append(rec)
+    wall_started = time.perf_counter()
+
+    def _emit(fx: Fixture, rec: RunRecord) -> None:
         if rec.ok:
             (out_dir / f"{fx.name}.svg").write_text(rec.svg, encoding="utf-8")
             soft = f" ({len(rec.soft)} soft)" if rec.soft else ""
             print(
-                f"PASS  attempts={rec.attempts}  "
+                f"[done] {fx.name:30s} PASS  attempts={rec.attempts}  "
                 f"in/out={rec.input_tokens}/{rec.output_tokens}  "
                 f"{rec.elapsed_ms:.0f}ms{soft}"
             )
         else:
-            print(f"FAIL  {rec.error}")
+            print(f"[done] {fx.name:30s} FAIL  {rec.error}")
+
+    records: list[RunRecord] = []
+    if args.parallel:
+        print(f"[info] firing {len(selected)} fixtures concurrently")
+
+        async def _runner(fx: Fixture) -> RunRecord:
+            rec = await run_one(system, fx)
+            _emit(fx, rec)
+            return rec
+
+        records = await asyncio.gather(*[_runner(fx) for fx in selected])
+    else:
+        for fx in selected:
+            print(f"[run] {fx.name} … ", end="", flush=True)
+            rec = await run_one(system, fx)
+            records.append(rec)
+            if rec.ok:
+                (out_dir / f"{fx.name}.svg").write_text(rec.svg, encoding="utf-8")
+                soft = f" ({len(rec.soft)} soft)" if rec.soft else ""
+                print(
+                    f"PASS  attempts={rec.attempts}  "
+                    f"in/out={rec.input_tokens}/{rec.output_tokens}  "
+                    f"{rec.elapsed_ms:.0f}ms{soft}"
+                )
+            else:
+                print(f"FAIL  {rec.error}")
+
+    wall_elapsed = time.perf_counter() - wall_started
 
     index = out_dir / "index.html"
     index.write_text(render_index(records, model), encoding="utf-8")
     passed = sum(1 for r in records if r.ok)
-    print(f"\n[done] {passed}/{len(records)} passed")
+    sum_inference_ms = sum(r.elapsed_ms for r in records)
+    print(
+        f"\n[done] {passed}/{len(records)} passed · "
+        f"wall {wall_elapsed:.0f}s · sum-of-inference {sum_inference_ms/1000:.0f}s "
+        f"({'parallel speedup ~' + f'{sum_inference_ms / 1000 / wall_elapsed:.2f}x' if args.parallel else 'sequential'})"
+    )
     print(f"[done] preview: file://{index}")
     return 0 if passed == len(records) else 1
 
@@ -745,6 +776,15 @@ def main() -> int:
             "Run against a local Ollama instance (default base URL "
             f"{_DEFAULT_OLLAMA_BASE_URL}). MODEL is the Ollama model tag, "
             "e.g. 'qwen3.6:latest' or 'llama3.1:8b'."
+        ),
+    )
+    p.add_argument(
+        "--parallel",
+        action="store_true",
+        help=(
+            "Fire all selected fixtures concurrently via asyncio.gather. "
+            "Requires the LLM server to support concurrent requests "
+            "(set OLLAMA_NUM_PARALLEL>=N for Ollama before starting `ollama serve`)."
         ),
     )
     args = p.parse_args()
