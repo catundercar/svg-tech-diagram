@@ -1,0 +1,36 @@
+{
+  "name": "@catundercar/stencil",
+  "version": "0.1.0",
+  "description": "Stencil — technical diagrams as a constrained design system. One-line installer for Claude Code, Codex, and Cursor.",
+  "homepage": "https://catundercar.github.io/stencil/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/catundercar/stencil.git"
+  },
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "stencil": "./bin/install.mjs"
+  },
+  "files": [
+    "bin/",
+    "SKILL.md",
+    "README.md",
+    "references/",
+    "assets/",
+    "examples/"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "skill",
+    "svg",
+    "diagram",
+    "claude-code",
+    "codex",
+    "cursor",
+    "agentic",
+    "design-system"
+  ]
+}
